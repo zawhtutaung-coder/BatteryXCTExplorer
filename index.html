@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12334a">
+<meta name="description" content="A standalone prototype of a longitudinal cylindrical battery XCT research data explorer. All images and numerical results in the demo are synthetic.">
+<title>Battery XCT Explorer — Research Prototype</title>
+<style>
+:root{--ink:#173149;--muted:#61758a;--navy:#12334a;--teal:#007e80;--teal-dark:#006567;--teal-light:#e9f6f5;--bg:#f6f8fa;--white:#fff;--line:#dce5eb;--amber:#91610c;--amber-bg:#fff6df;--radius:14px;--shadow:0 7px 24px #1731490a;--font:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);font-family:var(--font);color:var(--ink);font-size:14px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button,a,input,select,summary{outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #27a5a8}
+button{cursor:pointer}
+a{color:var(--teal-dark);text-underline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3.3vw,44px);line-height:1.15;letter-spacing:-.035em}h2{font-size:24px;letter-spacing:-.025em;line-height:1.25}h3{font-size:16px;line-height:1.4}
+small,.small{font-size:12px;color:var(--muted)}
+.container{width:min(1460px,calc(100% - 52px));margin:0 auto}
+.topbar{position:sticky;top:0;z-index:10;background:var(--navy);color:white;border-bottom:1px solid #31576c}
+.topbar .container{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:-.015em}
+.brandmark{display:grid;place-items:center;width:38px;height:38px;background:#ffffff13;border:1px solid #ffffff32;border-radius:10px;color:#81d3d0}
+.brandmark svg{width:27px;height:27px}
+.brand span{display:block;font-size:15px;line-height:1.2}.brand span small{display:block;font-size:10px;margin-top:3px;color:#c2d5df;letter-spacing:.035em;font-weight:500}
+nav{display:flex;align-items:center;gap:4px}nav a{color:#d8e7eb;text-decoration:none;border-radius:7px;padding:9px 11px;font-size:12px;font-weight:650}
+nav a:hover,nav a:focus-visible{color:#fff;background:#ffffff16}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-transform:uppercase;letter-spacing:.065em;font-size:10px;border-radius:999px;padding:5px 9px;white-space:nowrap;background:var(--teal-light);color:var(--teal-dark)}
+.badge.demo{color:#ffd58d;background:#664d30;border:1px solid #ad8752}
+.badge.soft{background:#edf2f5;color:#536b79}
+.hero{padding:32px 0 17px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--teal);margin-bottom:8px}
+.hero-head{display:flex;justify-content:space-between;gap:26px;align-items:flex-end}
+.hero p{color:var(--muted);max-width:760px;margin-top:10px;font-size:15px}
+.hero-status{white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:#1b9b91;display:inline-block}
+.callout{border:1px solid #f1dba8;background:var(--amber-bg);border-radius:10px;padding:12px 16px;color:#78500f;display:flex;align-items:flex-start;gap:10px;font-size:13px;margin:17px 0 22px}
+.callout svg{width:18px;min-width:18px;margin-top:1px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:30px}
+.stat{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);padding:19px 20px}
+.stat .stat-label{font-size:12px;color:var(--muted);font-weight:650;display:flex;align-items:center;justify-content:space-between}
+.stat .value{font-size:31px;font-weight:750;letter-spacing:-.045em;margin:5px 0 0;line-height:1.2}
+.stat .caption{font-size:11px;color:var(--muted);margin-top:7px}
+.section{margin:0 0 31px}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.section-head p{font-size:13px;color:var(--muted);margin-top:5px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.toolbar{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff}
+.toolbar .divider{height:28px;border-left:1px solid var(--line)}
+.tool-label{font-size:11px;letter-spacing:.035em;text-transform:uppercase;color:var(--muted);font-weight:750;white-space:nowrap}
+.segmented{display:inline-flex;flex-wrap:wrap;gap:3px;background:#f1f5f7;border:1px solid #e2e9ee;border-radius:9px;padding:3px}
+.segmented button{border:0;padding:7px 10px;border-radius:6px;background:transparent;font-size:12px;font-weight:650;white-space:nowrap;color:#476176}
+.segmented button.active{background:white;color:var(--teal-dark);box-shadow:0 1px 4px #1731491e}
+.range-compact{display:flex;align-items:center;gap:8px;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}
+.range-compact input{width:88px}.range-compact output{min-width:36px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;font-size:12px;color:var(--ink);font-weight:650;cursor:pointer}
+.toggle input{appearance:none;width:35px;height:20px;background:#becbd4;border-radius:999px;margin:0;position:relative;transition:background .15s}
+.toggle input::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:transform .15s;box-shadow:0 1px 3px #0002}
+.toggle input:checked{background:var(--teal)}.toggle input:checked::before{transform:translateX(15px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12px;font-weight:700;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:#92babb;background:#f7fbfb}.btn.primary{background:var(--teal);border-color:var(--teal);color:white}.btn.primary:hover{background:var(--teal-dark)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:14px;height:14px}.spacer{flex:1}
+.viewer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 18px 18px}
+.viewer-grid.single{grid-template-columns:minmax(0,800px);justify-content:center}
+.viewer-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.viewer-top{padding:12px 14px 14px;display:flex;align-items:center;gap:9px;background:white;flex-wrap:wrap}
+.viewer-top .side{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.viewer-top label{font-weight:750;font-size:13px}
+select,input[type=search],input[type=number]{border:1px solid #cbd8e0;background:white;border-radius:8px;padding:9px 10px;min-height:36px;max-width:100%}
+select{padding-right:24px;cursor:pointer}input[type=search]{min-width:0}
+.viewer-top select{border-color:#b8d7d7;color:var(--teal-dark);font-weight:750;min-width:105px;background:#f0f8f7}
+.viewport{background:#121a21;position:relative;min-height:300px;display:grid;place-items:center;overflow:hidden;border-top:1px solid #263541;border-bottom:1px solid #263541}
+.viewport canvas{display:block;width:min(100%,470px);height:auto;max-width:100%;aspect-ratio:1;transform-origin:center;transition:filter .1s;image-rendering:auto}
+.viewport .over-label{position:absolute;left:12px;top:12px;background:#15202bd9;color:#cfdee7;border:1px solid #576572;border-radius:5px;padding:5px 7px;font-size:10px;font-weight:700;letter-spacing:.045em;pointer-events:none}
+.viewport .over-bottom{position:absolute;right:12px;bottom:12px;background:#15202bd9;color:#dbe7ee;border-radius:5px;padding:5px 7px;font-size:10px;pointer-events:none}
+.slice-area{padding:13px 14px 12px}.slice-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.slice-line label{font-size:12px;color:var(--muted);font-weight:700}.slice-line input{width:78px;font-size:12px;padding:6px 7px;min-height:29px;text-align:center}
+.slice-markers{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}
+.metrics-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);background:#f9fbfc}
+.metrics-mini>div{padding:12px 14px;border-bottom:1px solid var(--line);min-width:0}
+.metrics-mini>div:nth-child(odd){border-right:1px solid var(--line)}.metrics-mini>div:nth-last-child(-n+2){border-bottom:0}
+.metrics-mini span{display:block;color:var(--muted);font-size:11px}
+.metrics-mini strong{display:block;font-size:17px;font-weight:750;letter-spacing:-.025em;margin-top:3px;font-variant-numeric:tabular-nums}
+.viewer-actions{border-top:1px solid var(--line);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.viewer-actions .small{font-size:10px;word-break:break-all}
+.viewer-note{padding:0 18px 16px;font-size:11px;color:var(--muted)}
+.legend-demo{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.swatch{width:10px;height:10px;background:#e9a23b;border-radius:2px;display:inline-block}
+.analysis-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.chart-wrap{padding:19px 19px 12px;border-right:1px solid var(--line);min-width:0}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chart-head h3{font-size:17px}
+#metricSelect{font-size:12px}
+#trendChart{width:100%;display:block;min-height:260px;margin-top:7px}
+.chart-note{font-size:11px;color:var(--muted)}
+.summary-wrap{padding:19px 17px;min-width:0}
+.summary-wrap h3{margin-bottom:7px}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{background:#f2f6f8;color:#516a7c;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.045em;padding:10px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid #e8eef2;font-size:12px;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+.summary-table th,.summary-table td{padding:10px 8px}.summary-table td:first-child{font-weight:800;color:var(--teal-dark)}
+.table-scroll{overflow-x:auto;width:100%}
+.db-toolbar{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(105px,.7fr) minmax(105px,.7fr) minmax(140px,.9fr) auto;align-items:end;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{font-size:11px;color:var(--muted);font-weight:700}
+.field select,.field input{width:100%;font-size:12px}
+.db-info{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;color:var(--muted);font-size:12px;align-items:center}
+.db-table{min-width:850px}
+.db-table td:first-child{font-weight:700;color:var(--teal-dark)}.db-table tr:hover{background:#f6faf9}
+.db-table td:last-child{text-align:right}
+.pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:750;background:#e7f2f2;color:#006769;white-space:nowrap}.pill.ref{background:#dff3e8;color:#176b47}
+.text-btn{border:none;background:transparent;color:var(--teal-dark);font-size:12px;font-weight:750;padding:2px 5px;text-decoration:underline;text-underline-offset:3px}
+.pagination{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.pagination>div{display:flex;align-items:center;gap:8px}
+.empty{text-align:center;color:var(--muted);padding:32px!important}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.about-card{padding:20px 22px}.about-card h3{margin-bottom:8px}.about-card p,.about-card li{font-size:13px;color:var(--muted)}.about-card ul{padding-left:18px;margin:9px 0}.about-card li{margin:6px 0}.about-card details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.about-card summary{cursor:pointer;font-weight:700;font-size:13px}
+.sources a{display:block;margin:10px 0;font-size:13px;font-weight:650}
+footer{border-top:1px solid var(--line);padding:23px 0 35px;color:var(--muted);font-size:12px}
+footer .container{display:flex;justify-content:space-between;gap:25px;align-items:center}
+#toast{position:fixed;right:18px;bottom:18px;z-index:50;padding:12px 18px;background:#12334a;color:white;border-radius:9px;font-size:13px;box-shadow:0 4px 20px #0002;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}#toast.show{opacity:1;transform:translateY(0)}
+[hidden]{display:none!important}
+@media(max-width:1020px){.toolbar .divider{display:none}.db-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.db-toolbar .btn{justify-self:start}.hero-status{display:none}.stats .stat{padding:15px}.analysis-grid{grid-template-columns:1fr}.chart-wrap{border-right:none;border-bottom:1px solid var(--line)}.summary-wrap{padding:16px 19px}}
+@media(max-width:750px){html{scroll-padding-top:112px}.container{width:calc(100% - 26px)}.topbar .container{flex-wrap:wrap;justify-content:space-between;gap:5px;padding:9px 0}.topbar nav{order:3;width:100%;overflow:auto;justify-content:space-between}.topbar nav a{padding:7px 9px}.brandmark{width:33px;height:33px}.hero{padding-top:24px}.hero p{font-size:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:22px}.stat .value{font-size:26px}.stat-label{font-size:11px!important}.section-head{align-items:flex-start}.section-head h2{font-size:21px}.section-head .small{display:none}.viewer-grid{grid-template-columns:1fr;padding:12px;gap:13px}.toolbar{padding:12px;gap:9px}.toolbar .spacer{display:none}.viewport{min-height:240px}.viewport canvas{width:min(100%,420px)}.about-grid{grid-template-columns:1fr}.db-toolbar{padding:12px;gap:9px}.chart-wrap{padding:13px}.summary-wrap{padding:13px}.chart-head h3{font-size:15px}.db-info{font-size:11px;padding:10px 12px}.db-info .small{display:none}footer .container{flex-direction:column;align-items:flex-start;gap:8px}.range-compact input{width:76px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="Battery XCT Explorer home">
+      <div class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor"><circle cx="16" cy="16" r="13" stroke-width="1.8"/><path d="M16 16c3-1 4 3 1 5-5 2-10-2-8-8 2-7 12-8 16-1 4 9-4 17-13 14" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+      <span>Battery XCT Explorer<small>LONGITUDINAL RESEARCH DATABASE</small></span>
+    </a>
+    <nav aria-label="Main navigation"><a href="#explorer">XCT Viewer</a><a href="#metrics">Analysis</a><a href="#dataset">Dataset</a><a href="#about">About</a></nav>
+    <span class="badge demo">Demo data</span>
+  </div>
+</header>
+<main id="top" class="container">
+  <section class="hero">
+    <div class="hero-head"><div><div class="eyebrow">Research demonstrator · Cylindrical lithium-ion battery</div><h1>Explore battery degradation through XCT</h1><p>Compare transverse cross-sections at five state-of-health (SOH) stages, inspect conventional structural measurements, and browse the proposed research database.</p></div><div class="hero-status"><span class="dot"></span>Standalone interactive prototype</div></div>
+    <div class="callout" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7v.2" stroke-linecap="round"/></svg><div><strong>Demonstration only.</strong> All displayed cross-sections, masks and numerical measurements are synthetic illustrations. No experimental XCT files or validated measurements are included. The intended study is one battery, repeatedly scanned at 100%, 80%, 72%, 60% and 40% SOH.</div></div>
+  </section>
+  <div class="stats" aria-label="Prototype dataset overview">
+    <div class="stat"><div class="stat-label">Physical battery <span class="badge soft">Study</span></div><div class="value">1</div><div class="caption">One longitudinal case study</div></div>
+    <div class="stat"><div class="stat-label">SOH checkpoints</div><div class="value">5</div><div class="caption">100%, 80%, 72%, 60%, 40%</div></div>
+    <div class="stat"><div class="stat-label">Demo slice records</div><div class="value" id="recordTotal">7,500</div><div class="caption">1,500 simulated slices per stage</div></div>
+    <div class="stat"><div class="stat-label">Analysis scope</div><div class="value">2D</div><div class="caption">Transverse views · basic metrics</div></div>
+  </div>
+
+  <section class="section" id="explorer">
+    <div class="section-head"><div><h2>Transverse XCT viewer</h2><p>Choose SOH stages, adjust the slice index, and compare the image or its illustrative void mask.</p></div><span class="badge soft">SYNTHETIC IMAGES</span></div>
+    <div class="panel">
+      <div class="toolbar">
+        <span class="tool-label">Display</span>
+        <div class="segmented" id="viewModes" role="group" aria-label="Image display mode">
+          <button type="button" data-mode="original" class="active" aria-pressed="true">Grayscale</button>
+          <button type="button" data-mode="overlay" aria-pressed="false">Void overlay</button>
+          <button type="button" data-mode="mask" aria-pressed="false">Mask only</button>
+        </div>
+        <span class="divider"></span>
+        <label class="range-compact" for="zoom">Zoom <input type="range" id="zoom" min="100" max="180" step="5" value="100"><output id="zoomOut">100%</output></label>
+        <label class="range-compact" for="brightness">Brightness <input type="range" id="brightness" min="60" max="150" step="5" value="100"><output id="brightnessOut">100%</output></label>
+        <button class="btn" id="resetDisplay" type="button">Reset</button>
+        <span class="spacer"></span>
+        <label class="toggle"><input type="checkbox" id="compareToggle" checked><span>Compare</span></label>
+        <label class="toggle" id="linkWrap"><input type="checkbox" id="linkToggle" checked><span>Link indices</span></label>
+      </div>
+      <div class="viewer-grid" id="viewerGrid">
+        <article class="viewer-card" id="leftCard">
+          <div class="viewer-top"><div class="side">Reference / A</div><span class="spacer"></span><label for="sohA">SOH</label><select id="sohA" aria-label="Reference SOH"></select></div>
+          <div class="viewport"><canvas id="canvasA" width="500" height="500" role="img" aria-label="Synthetic transverse battery image A"></canvas><span class="over-label" id="labelA">100% SOH · 0750</span><span class="over-bottom">SYNTHETIC · NOT XCT DATA</span></div>
+          <div class="slice-area"><div class="slice-line"><label for="sliceA">Slice index</label><input type="number" id="numberA" min="1" max="1500" value="750" aria-label="Reference slice number"></div><input type="range" id="sliceA" min="1" max="1500" value="750" step="1" aria-label="Reference slice index"><div class="slice-markers"><span>1</span><span>750</span><span>1,500</span></div></div>
+          <div class="metrics-mini" id="metricsA"></div>
+          <div class="viewer-actions"><span class="small" id="idA">IMG100_0750 · DEMO</span><button class="btn" id="downloadA" type="button" aria-label="Download synthetic reference image">↓ PNG</button></div>
+        </article>
+        <article class="viewer-card" id="rightCard">
+          <div class="viewer-top"><div class="side">Comparison / B</div><span class="spacer"></span><label for="sohB">SOH</label><select id="sohB" aria-label="Comparison SOH"></select></div>
+          <div class="viewport"><canvas id="canvasB" width="500" height="500" role="img" aria-label="Synthetic transverse battery image B"></canvas><span class="over-label" id="labelB">40% SOH · 0750</span><span class="over-bottom">SYNTHETIC · NOT XCT DATA</span></div>
+          <div class="slice-area"><div class="slice-line"><label for="sliceB">Slice index</label><input type="number" id="numberB" min="1" max="1500" value="750" aria-label="Comparison slice number"></div><input type="range" id="sliceB" min="1" max="1500" value="750" step="1" aria-label="Comparison slice index"><div class="slice-markers"><span>1</span><span>750</span><span>1,500</span></div></div>
+          <div class="metrics-mini" id="metricsB"></div>
+          <div class="viewer-actions"><span class="small" id="idB">IMG040_0750 · DEMO</span><button class="btn" id="downloadB" type="button" aria-label="Download synthetic comparison image">↓ PNG</button></div>
+        </article>
+      </div>
+      <div class="viewer-note"><span class="legend-demo"><span class="swatch"></span>Illustrative detected-void regions</span> · Drawing and metrics are generated independently for this prototype. Linking indices is a navigation convenience, not spatial registration. Real scans require verified comparable physical coverage.</div>
+    </div>
+  </section>
+
+  <section class="section" id="metrics">
+    <div class="section-head"><div><h2>Conventional measurement dashboard</h2><p>Aggregate illustrative slice records by SOH without advanced or regional analysis.</p></div><span class="badge soft">Synthetic measurements</span></div>
+    <div class="panel analysis-grid">
+      <div class="chart-wrap">
+        <div class="chart-head"><h3 id="chartTitle">Void-area fraction</h3><label class="field"><span class="small">Measurement</span><select id="metricSelect" aria-label="Select measurement"><option value="fraction">Void-area fraction (%)</option><option value="voidArea">Mean void area (mm²)</option><option value="count">Mean void count / slice</option><option value="core">Mean core-opening area (mm²)</option></select></label></div>
+        <svg id="trendChart" role="img" aria-label="Synthetic SOH measurement trend" viewBox="0 0 730 290" preserveAspectRatio="xMidYMid meet"></svg>
+        <p class="chart-note">Five discrete SOH checkpoints. Lines are guides for these illustrative observations only; no interpolation or prediction is implied. Select a plotted marker to open its stage in Viewer A.</p>
+      </div>
+      <div class="summary-wrap">
+        <h3>SOH summary</h3><p class="small" style="margin-bottom:10px">All 1,500 demo records per stage.</p>
+        <div class="table-scroll"><table class="summary-table"><thead><tr><th scope="col">SOH</th><th scope="col">Void frac.</th><th scope="col">Mean count</th><th scope="col">Core area</th></tr></thead><tbody id="summaryBody"></tbody></table></div>
+        <p class="small" style="margin-top:13px">Area fraction = 100 × sum of void area ÷ sum of analysis-mask area. Counts are 2D objects per slice, not unique 3D defects.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="dataset">
+    <div class="section-head"><div><h2>Searchable feature database</h2><p>Filter sample records, open a cross-section, and export the currently filtered dataset.</p></div><span class="badge soft">CSV ready</span></div>
+    <div class="panel">
+      <div class="db-toolbar">
+        <div class="field"><label for="search">Search image ID or slice number</label><input id="search" type="search" placeholder="e.g. IMG080 or 750" autocomplete="off"></div>
+        <div class="field"><label for="filterSOH">SOH stage</label><select id="filterSOH"><option value="all">All stages</option></select></div>
+        <div class="field"><label for="minFraction">Min. void fraction (%)</label><input type="number" id="minFraction" min="0" max="100" step=".1" placeholder="0"></div>
+        <div class="field"><label for="sortBy">Sort by</label><select id="sortBy"><option value="stage">SOH / slice</option><option value="fractionDesc">Void fraction ↓</option><option value="fractionAsc">Void fraction ↑</option><option value="countDesc">Void count ↓</option></select></div>
+        <button class="btn primary" id="exportCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>Export CSV</button>
+      </div>
+      <div class="db-info"><span id="dbCount" aria-live="polite">7,500 records</span><span class="small">All values marked SYNTHETIC_DEMO in CSV</span><button class="text-btn" id="clearFilters" type="button">Clear filters</button></div>
+      <div class="table-scroll"><table class="db-table"><thead><tr><th scope="col">Image ID</th><th scope="col">SOH</th><th scope="col">Slice</th><th scope="col">Mask area (mm²)</th><th scope="col">Void area (mm²)</th><th scope="col">Void fraction (%)</th><th scope="col">Void count</th><th scope="col">Core area (mm²)</th><th scope="col">View</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
+      <div class="pagination"><span id="pageMeta"></span><div><button class="btn" id="prevPage" type="button">← Previous</button><span id="pageNumber"></span><button class="btn" id="nextPage" type="button">Next →</button></div></div>
+    </div>
+  </section>
+  <section class="section" id="about">
+    <div class="section-head"><div><h2>About this research prototype</h2><p>Development of a Longitudinal XCT Database for Structural Degradation Characterization of a Cylindrical Lithium-Ion Battery.</p></div></div>
+    <div class="about-grid">
+      <div class="panel about-card">
+        <h3>Proposed database and methods</h3>
+        <p>The planned study documents one physical cylindrical battery at 100%, 80%, 72%, 60% and 40% SOH, with more than 1,500 reconstructed images reported for each stage. The demo instantiates exactly 1,500 synthetic records per stage.</p>
+        <ul><li>Transverse slice images, scan metadata, consistent mask definitions and feature measurements.</li><li>Basic features: void area, void-area fraction, 2D object count and core-opening area.</li><li>One-cell descriptive comparison, not a universal SOH predictor or population-level inference.</li></ul>
+        <details><summary>Database and measurement definitions</summary><ul><li>SOH: capacity-based state of health as reported in laboratory records (verify exact test method).</li><li>Mask area: analysis area after excluding casing, central opening and non-target features.</li><li>Void area and count: segmented resolvable regions within the mask, subject to threshold and quality validation.</li><li>Core area: central opening measured separately when identifiable.</li><li>Slice index is an image identifier; without calibration it is not a matched physical coordinate.</li></ul></details>
+        <details><summary>Replace the demo with real experimental data</summary><p style="margin-top:8px">See the developer instructions near the top of the JavaScript block in this file. Replace synthetic records and the renderer with validated rows and authorized source images, then update all demo notices and origin labels. Maintain original XCT files separately; use display previews for web browsing. Obtain lab approval before public release.</p></details>
+      </div>
+      <div class="panel about-card">
+        <h3>Research resources and inspiration</h3>
+        <p>These public resources inspired the data-access and visualization concepts. They are not the source of any synthetic image or number displayed here.</p>
+        <div class="sources">
+          <a href="https://doi.org/10.1016/j.dib.2024.110614" target="_blank" rel="noopener noreferrer">Condon et al. (2024) · Dataset of over one thousand battery CT scans ↗</a>
+          <a href="https://glimp.se/1000-cell-demo" target="_blank" rel="noopener noreferrer">Glimpse · Battery CT demo ↗</a>
+          <a href="https://doi.org/10.1149/1945-7111/acf412" target="_blank" rel="noopener noreferrer">Kok et al. (2023) · Tracking the lifecycle of a 21700 cell ↗</a>
+          <a href="https://batteryimaginglibrary.com/" target="_blank" rel="noopener noreferrer">Battery Imaging Library ↗</a>
+          <a href="https://github.com/MPJ-Imaging/battery_xct_workflows" target="_blank" rel="noopener noreferrer">battery_xct_workflows · Open notebooks ↗</a>
+        </div>
+        <p class="small">Research prototype. No affiliation or endorsement by the cited platforms is implied.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="container"><div><strong>Battery XCT Explorer</strong><br>Standalone research prototype · No experimental data included</div><span>Built with HTML, CSS, JavaScript and Canvas · No external dependencies</span></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =============================================================
+   BATTERY XCT EXPLORER — standalone GitHub Pages prototype
+   DEMO MODE ONLY. No measured XCT images or scientific results.
+   The synthetic dataset is generated below by makeRecord().
+   To integrate your approved real research dataset:
+   1. Export validated slice-level feature rows (same field names)
+      from CTAn / ImageJ / Python and retain the original image ID.
+      Use actual scan counts, units, voxel scale and quality flags.
+   2. Substitute the demo arrays with your real records. Update
+      STAGES and the per-stage indexing/slice bounds if they differ.
+   3. Replace drawSynthetic() with a renderer for authorized
+      relative image URLs (e.g. images/soh100/slice_0001.png).
+      Keep original calibrated XCT files separate from web previews.
+   4. Use validated masks for overlay mode. Do not calculate
+      experimental metrics from a downsampled browser preview.
+   5. Replace every SYNTHETIC_DEMO label, banner and export flag
+      only after verifying data provenance and publication approval.
+      Do not publish confidential laboratory data in GitHub Pages.
+   ============================================================= */
+"use strict";
+const STAGES=[100,80,72,60,40], N=1500, $=id=>document.getElementById(id);
+const STAGE_MODEL={
+  100:{fraction:1.16,count:8.2,core:9.3,distort:.6},
+  80:{fraction:1.61,count:10.5,core:9.0,distort:1.4},
+  72:{fraction:2.04,count:13.6,core:8.6,distort:2.4},
+  60:{fraction:1.72,count:10.7,core:8.0,distort:3.4},
+  40:{fraction:1.37,count:9.1,core:7.4,distort:5.2}
+};
+const pad=(v,n=4)=>String(v).padStart(n,"0");
+const round=(v,n=2)=>Number(v.toFixed(n));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmt=(v,n=2)=>Number(v).toFixed(n);
+const intFmt=new Intl.NumberFormat("en-US");
+function rng(seed){
+  let a=seed>>>0;return ()=>{a=(Math.imul(a,1664525)+1013904223)>>>0;return a/4294967296};
+}
+function recordSeed(soh,n){return soh*7411+n*1933+17}
+function makeRecord(soh,n){
+  const model=STAGE_MODEL[soh],rand=rng(recordSeed(soh,n)), phase=n/N*2*Math.PI;
+  // All values are fictional and not derived from measured images.
+  const maskArea=round(200+2.4*Math.sin(phase*2)+(rand()-.5)*1.8);
+  const requestedFraction=Math.max(.15,model.fraction+.21*Math.sin(phase*3+.7)+(rand()-.5)*.35);
+  const voidArea=round(maskArea*requestedFraction/100);
+  return {imageId:`IMG${pad(soh,3)}_${pad(n)}`,batteryId:"BAT001",scanId:`CT${pad(STAGES.indexOf(soh)+1,3)}`,soh,slice:n,maskArea,voidArea,fraction:round(100*voidArea/maskArea),count:Math.max(1,Math.round(model.count+2*Math.sin(phase*3+1)+(rand()-.5)*4)),core:round(Math.max(.5,model.core+.23*Math.sin(phase*2)+(rand()-.5)*.44)),origin:"SYNTHETIC_DEMO"};
+}
+const recordsByStage=new Map(STAGES.map(soh=>[soh,Array.from({length:N},(_,i)=>makeRecord(soh,i+1))]));
+const records=STAGES.flatMap(soh=>recordsByStage.get(soh));
+const summaries=STAGES.map(soh=>{
+  const list=recordsByStage.get(soh),sum=k=>list.reduce((a,r)=>a+r[k],0);
+  return {soh,n:list.length,fraction:100*sum("voidArea")/sum("maskArea"),voidArea:sum("voidArea")/list.length,count:sum("count")/list.length,core:sum("core")/list.length};
+});
+const getRecord=(soh,n)=>recordsByStage.get(soh)[n-1];
+const state={a:{soh:100,slice:750},b:{soh:40,slice:750},compare:true,linked:true,mode:"original",zoom:100,brightness:100,page:1,metric:"fraction"};
+function setOptions(select,defaultValue){
+  STAGES.forEach(s=>{let o=document.createElement("option");o.value=s;o.textContent=s+"% SOH";select.appendChild(o)});select.value=String(defaultValue);
+}
+setOptions($("sohA"),100);setOptions($("sohB"),40);
+STAGES.forEach(s=>{let o=document.createElement("option");o.value=s;o.textContent=s+"% SOH";$("filterSOH").appendChild(o)});
+$("recordTotal").textContent=intFmt.format(records.length);
+
+// The illustrations are procedurally generated and deliberately watermarked.
+// Shapes and synthetic feature values are not actual image segmentation results.
+function demoVoids(record){
+  const random=rng(recordSeed(record.soh,record.slice)+8317),shapes=[];
+  const number=Math.min(20,record.count);
+  for(let i=0;i<number;i++){
+    const angle=random()*2*Math.PI,r=50+random()*155,radialSize=2.0+random()*1.9,
+      arcSize=6.5+random()*8.0+record.fraction*.9;
+    shapes.push({x:250+Math.cos(angle)*r,y:250+Math.sin(angle)*r,rx:arcSize,ry:radialSize,rotation:angle+Math.PI/2});
+  }
+  return shapes;
+}
+function drawSynthetic(canvas,record,mode){
+  const ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height, age=(100-record.soh)/60,
+        seed=recordSeed(record.soh,record.slice),cx=W/2,cy=H/2,
+        phase=record.slice/N*Math.PI*4,shapes=demoVoids(record);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#121a21";ctx.fillRect(0,0,W,H);
+  if(mode!=="mask"){
+    const im=ctx.createImageData(W,H),data=im.data,C=W/2, model=STAGE_MODEL[record.soh];
+    for(let y=0;y<H;y++){
+      const dy=y-cy;
+      for(let x=0;x<W;x++){
+        const dx=x-cx,r=Math.hypot(dx,dy),theta=Math.atan2(dy,dx);
+        let pixel=23;
+        // Subtle banded texture, canister rim, central opening and distorted rings.
+        const noise=((Math.imul(x+seed,73856093)^Math.imul(y+seed,19349663))>>>0)%13-6;
+        if(r<223){
+          const warp=model.distort*(.70*Math.sin(2*theta+phase)+.25*Math.sin(3*theta-phase))*(1-clamp(r/225,0,1));
+          const coreR=28-age*6+2*Math.sin(theta*2+phase)*age;
+          if(r<coreR)pixel=34+noise*.4;
+          else if(r>216)pixel=172+25*Math.sin((r-216)*1.7)+noise;
+          else if(r>210)pixel=49+noise;
+          else{
+            const rr=r+warp;
+            // Interleaved bright and darker bands approximate an image-like texture.
+            const v=(Math.sin((rr+theta*.8)/6.1*2*Math.PI)+1)/2;
+            const b=(Math.sin((rr+theta*.8)/12.2*2*Math.PI+.8)+1)/2;
+            pixel=54+Math.pow(v,5)*85+b*12+noise+(r/220)*8;
+          }
+        }
+        const i=(y*W+x)*4,g=clamp(Math.round(pixel),0,255);
+        data[i]=g;data[i+1]=g;data[i+2]=g;data[i+3]=255;
+      }
+    }
+    ctx.putImageData(im,0,0);
+  }else{
+    ctx.fillStyle="#19232b";ctx.beginPath();ctx.arc(cx,cy,222,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#45565f";ctx.lineWidth=1.4;ctx.stroke();
+  }
+  shapes.forEach(v=>{
+    ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.rotation);
+    ctx.beginPath();ctx.ellipse(0,0,v.rx,v.ry,0,0,Math.PI*2);
+    ctx.fillStyle=mode==="original"?"#1d2021":mode==="mask"?"#f3b547":"rgba(241,169,45,.82)";
+    ctx.fill();if(mode!=="original"){ctx.strokeStyle=mode==="overlay"?"#ffd47d":"#ffdd9b";ctx.lineWidth=1;ctx.stroke()}ctx.restore();
+  });
+  // Watermark remains in downloaded image, including the mask.
+  ctx.fillStyle="#101a21d9";ctx.fillRect(9,470,W-18,22);
+  ctx.fillStyle="#d4dce2";ctx.font="bold 10px system-ui, sans-serif";ctx.textAlign="center";
+  ctx.fillText(`SYNTHETIC ILLUSTRATION  •  ${record.soh}% SOH  •  SLICE ${pad(record.slice)}`,W/2,485);
+}
+function tile(label,value){
+  const el=document.createElement("div"),span=document.createElement("span"),strong=document.createElement("strong");span.textContent=label;strong.textContent=value;el.append(span,strong);return el;
+}
+let scheduled=false;
+function queueViewer(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;renderViewer()})}
+function renderViewer(){
+  ["a","b"].forEach(key=>{
+    const K=key.toUpperCase(),s=state[key],rec=getRecord(s.soh,s.slice);
+    $("soh"+K).value=String(s.soh);$("slice"+K).value=s.slice;$("number"+K).value=s.slice;
+    $("label"+K).textContent=`${s.soh}% SOH · ${pad(s.slice)}`;
+    $("id"+K).textContent=rec.imageId+" · DEMO";
+    const metrics=$("metrics"+K);metrics.replaceChildren(tile("Void-area fraction",fmt(rec.fraction)+"%"),tile("Void area",fmt(rec.voidArea)+" mm²"),tile("2D void count",String(rec.count)),tile("Core-opening area",fmt(rec.core)+" mm²"));
+    if(key==="a"||state.compare){drawSynthetic($("canvas"+K),rec,state.mode);$("canvas"+K).setAttribute("aria-label",`Synthetic ${state.mode} battery illustration, ${s.soh}% SOH, slice ${s.slice}`)}
+  });
+  updateDisplay();
+}
+function updateDisplay(){
+  ["A","B"].forEach(K=>{const c=$("canvas"+K);c.style.transform=`scale(${state.zoom/100})`;c.style.filter=state.mode==="mask"?"none":`brightness(${state.brightness}%)`});
+  $("zoomOut").value=state.zoom+"%";$("brightnessOut").value=state.brightness+"%";
+  $("rightCard").hidden=!state.compare;$("viewerGrid").classList.toggle("single",!state.compare);$("linkWrap").hidden=!state.compare;
+}
+function setSlice(which,n){
+  const value=clamp(Math.round(Number(n)||1),1,N);state[which].slice=value;
+  if(state.linked&&state.compare)state[which==="a"?"b":"a"].slice=value;queueViewer();
+}
+function setStage(which,soh){if(!STAGES.includes(Number(soh)))return;state[which].soh=Number(soh);queueViewer()}
+["A","B"].forEach(K=>{
+  const k=K.toLowerCase();
+  $("soh"+K).addEventListener("change",e=>setStage(k,e.target.value));
+  $("slice"+K).addEventListener("input",e=>setSlice(k,e.target.value));
+  $("number"+K).addEventListener("change",e=>setSlice(k,e.target.value));
+  $("download"+K).addEventListener("click",()=>downloadPNG(k));
+});
+$("viewModes").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-mode]");if(!b)return;state.mode=b.dataset.mode;
+  [...$("viewModes").querySelectorAll("button")].forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});queueViewer();
+});
+$("compareToggle").addEventListener("change",e=>{state.compare=e.target.checked;if(state.compare&&state.linked)state.b.slice=state.a.slice;queueViewer()});
+$("linkToggle").addEventListener("change",e=>{state.linked=e.target.checked;if(state.linked)state.b.slice=state.a.slice;queueViewer()});
+$("zoom").addEventListener("input",e=>{state.zoom=Number(e.target.value);updateDisplay()});
+$("brightness").addEventListener("input",e=>{state.brightness=Number(e.target.value);updateDisplay()});
+$("resetDisplay").addEventListener("click",()=>{state.zoom=100;state.brightness=100;$("zoom").value=100;$("brightness").value=100;updateDisplay()});
+
+// Chart built with inline SVG. No external JS library.
+const METRICS={fraction:{label:"Void-area fraction",unit:"%",format:v=>fmt(v)+"%"},voidArea:{label:"Mean void area",unit:"mm²",format:v=>fmt(v)+" mm²"},count:{label:"Mean 2D void count per slice",unit:"count",format:v=>fmt(v,1)},core:{label:"Mean core-opening area",unit:"mm²",format:v=>fmt(v)+" mm²"}};
+function svgEl(name,attr={},str){
+  const x=document.createElementNS("http://www.w3.org/2000/svg",name);
+  Object.entries(attr).forEach(([k,v])=>x.setAttribute(k,String(v)));if(str!==undefined)x.textContent=String(str);return x;
+}
+function renderChart(){
+  const el=$("trendChart"),m=METRICS[state.metric],values=summaries.map(r=>r[state.metric]);
+  $("chartTitle").textContent=m.label+" ("+m.unit+")";
+  el.replaceChildren();el.setAttribute("aria-label",`Synthetic ${m.label} across five SOH stages: ${values.map((v,i)=>STAGES[i]+"% SOH "+m.format(v)).join(", ")}`);
+  const W=730,H=290,left=64,right=26,top=23,bottom=52,plotW=W-left-right,plotH=H-top-bottom;
+  const max0=Math.max(...values),raw=max0*1.2/4,mag=10**Math.floor(Math.log10(raw)),step=Math.ceil(raw/mag*2)/2*mag,max=step*4;
+  const x=i=>left+i*(plotW/4),y=v=>top+plotH-(v/max)*plotH;
+  for(let i=0;i<=4;i++){const yy=y(i*step);el.append(svgEl("line",{x1:left,x2:W-right,y1:yy,y2:yy,stroke:"#dfe7ec","stroke-width":1}));el.append(svgEl("text",{x:left-10,y:yy+4,fill:"#61758a","font-size":12,"text-anchor":"end"},Number((i*step).toFixed(2))));}
+  const points=values.map((v,i)=>[x(i),y(v)]);
+  const fillD="M"+points.map(p=>p.join(",")).join(" L")+" L"+x(4)+","+(top+plotH)+" L"+x(0)+","+(top+plotH)+" Z";
+  el.append(svgEl("path",{d:fillD,fill:"#e8f5f3"}));
+  el.append(svgEl("path",{d:"M"+points.map(p=>p.join(",")).join(" L"),fill:"none",stroke:"#007e80","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  points.forEach((p,i)=>{
+    const g=svgEl("g",{tabindex:0,role:"button","aria-label":`Open ${STAGES[i]}% SOH: ${m.format(values[i])}`,style:"cursor:pointer"});
+    g.append(svgEl("circle",{cx:p[0],cy:p[1],r:14,fill:"transparent"}),svgEl("circle",{cx:p[0],cy:p[1],r:5.5,fill:i===0?"#3c9165":"#007e80",stroke:"white","stroke-width":2}),svgEl("title",{},STAGES[i]+"% SOH — "+m.format(values[i])));
+    const open=()=>{setStage("a",STAGES[i]);$("explorer").scrollIntoView({behavior:"smooth"})};
+    g.addEventListener("click",open);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open()}});
+    el.append(g,svgEl("text",{x:p[0],y:p[1]-13,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#12334a"},m.format(values[i])),svgEl("text",{x:p[0],y:H-bottom+24,fill:"#61758a","font-size":12,"text-anchor":"middle"},STAGES[i]+"%"));
+  });
+  el.append(svgEl("text",{x:left+plotW/2,y:H-8,"font-size":12,"font-weight":650,fill:"#61758a","text-anchor":"middle"},"SOH checkpoint"));
+}
+function renderSummary(){
+  $("summaryBody").replaceChildren(...summaries.map(s=>{
+    const tr=document.createElement("tr");[s.soh+"%",fmt(s.fraction)+"%",fmt(s.count,1),fmt(s.core)+" mm²"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});return tr;
+  }));
+}
+$("metricSelect").addEventListener("change",e=>{state.metric=e.target.value;renderChart()});
+
+// Database filtering and export use actual generated demo rows.
+let filtered=records.slice();const PAGE_SIZE=12;
+function applyFilters(reset=true){
+  if(reset)state.page=1;
+  const query=$("search").value.toLowerCase().trim(),stage=$("filterSOH").value,min=Number($("minFraction").value||0),sort=$("sortBy").value;
+  filtered=records.filter(r=>(stage==="all"||r.soh===Number(stage))&&r.fraction>=min&&(!query||r.imageId.toLowerCase().includes(query)||String(r.slice)===query));
+  if(sort==="fractionDesc")filtered.sort((a,b)=>b.fraction-a.fraction);
+  if(sort==="fractionAsc")filtered.sort((a,b)=>a.fraction-b.fraction);
+  if(sort==="countDesc")filtered.sort((a,b)=>b.count-a.count);
+  renderTable();
+}
+function renderTable(){
+  const n=filtered.length,pages=Math.max(1,Math.ceil(n/PAGE_SIZE));state.page=clamp(state.page,1,pages);
+  const start=(state.page-1)*PAGE_SIZE,list=filtered.slice(start,start+PAGE_SIZE),body=$("recordsBody");
+  body.replaceChildren();
+  if(!list.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=9;td.className="empty";td.textContent="No demo records match the current filters.";tr.append(td);body.append(tr)}
+  for(const r of list){
+    const tr=document.createElement("tr");
+    const td1=document.createElement("td");td1.textContent=r.imageId;tr.append(td1);
+    const td2=document.createElement("td"),badge=document.createElement("span");badge.className="pill"+(r.soh===100?" ref":"");badge.textContent=r.soh+"%";td2.append(badge);tr.append(td2);
+    [r.slice,fmt(r.maskArea),fmt(r.voidArea),fmt(r.fraction),r.count,fmt(r.core)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});
+    const td=document.createElement("td"),btn=document.createElement("button");btn.className="text-btn";btn.type="button";btn.textContent="Open";btn.setAttribute("aria-label","Open "+r.imageId+" in Viewer A");
+    btn.addEventListener("click",()=>{setStage("a",r.soh);setSlice("a",r.slice);$("explorer").scrollIntoView({behavior:"smooth"})});td.append(btn);tr.append(td);body.append(tr);
+  }
+  $("dbCount").textContent=`${intFmt.format(n)} of ${intFmt.format(records.length)} synthetic records`;
+  $("pageMeta").textContent=n?`Showing ${start+1}–${Math.min(start+PAGE_SIZE,n)} of ${intFmt.format(n)}`:"Showing 0 records";
+  $("pageNumber").textContent=`Page ${state.page} / ${pages}`;$("prevPage").disabled=state.page===1;$("nextPage").disabled=state.page>=pages;$("exportCsv").disabled=!n;
+}
+["filterSOH","sortBy","minFraction"].forEach(id=>$(id).addEventListener("change",()=>applyFilters()));
+$("search").addEventListener("input",()=>applyFilters());
+$("prevPage").addEventListener("click",()=>{state.page--;renderTable()});
+$("nextPage").addEventListener("click",()=>{state.page++;renderTable()});
+$("clearFilters").addEventListener("click",()=>{$("search").value="";$("minFraction").value="";$("filterSOH").value="all";$("sortBy").value="stage";applyFilters()});
+function toast(message){const t=$("toast");t.textContent=message;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600)}
+function saveBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function downloadPNG(which){
+  const K=which.toUpperCase(),r=getRecord(state[which].soh,state[which].slice),canvas=$("canvas"+K),mode=state.mode;
+  drawSynthetic(canvas,r,mode);
+  // Canvas export preserves the original synthetic image resolution and watermark.
+  canvas.toBlob(blob=>{if(blob){saveBlob(blob,r.imageId+"_"+mode+"_SYNTHETIC.png");toast("Synthetic PNG prepared.")}}, "image/png");
+}
+function csvCell(x){const safe=String(x??"").replace(/"/g,'""');return '"'+safe+'"'}
+$("exportCsv").addEventListener("click",()=>{
+  const header=["image_id","battery_id","scan_id","soh_percent","slice_index","analysis_mask_area_mm2","void_area_mm2","void_area_fraction_percent","void_count_2d","core_opening_area_mm2","data_origin"];
+  const rows=filtered.map(r=>[r.imageId,r.batteryId,r.scanId,r.soh,r.slice,fmt(r.maskArea),fmt(r.voidArea),fmt(r.fraction),r.count,fmt(r.core),r.origin].map(csvCell).join(","));
+  saveBlob(new Blob([header.map(csvCell).join(",")+"\r\n"+rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}),"battery_xct_filtered_SYNTHETIC_DEMO.csv");
+  toast(`Prepared ${intFmt.format(filtered.length)} synthetic rows for download.`);
+});
+renderViewer();renderSummary();renderChart();applyFilters();
+</script>
+</body>
+</html>
